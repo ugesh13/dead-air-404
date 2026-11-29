@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>About the station · Harrow Point Relay</title>
+<meta name="description" content="The story behind the Dead Air 404 page, how it works, credits and AI disclosure.">
+<meta name="theme-color" content="#12090c">
+<meta name="color-scheme" content="dark">
+<meta property="og:title" content="About the station · Harrow Point Relay">
+<meta property="og:description" content="The story behind the Dead Air 404 page, how it works, credits and AI disclosure.">
+<meta property="og:image" content="/assets/img/og.jpg">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/bebas-neue.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/station.css">
+<script type="module" src="/assets/js/lobby.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar">
+  <a class="bar__brand" href="/"><span class="bar__dot" aria-hidden="true"></span>Harrow Point Relay</a>
+  <nav class="bar__nav" aria-label="Station">
+    <a class="btn" href="/">Home</a>
+    <a class="btn btn--quiet" href="/about" aria-current="page">About</a>
+    <a class="btn btn--quiet" href="/log">Log</a>
+  </nav>
+</header>
+<main id="main" class="page">
+  <img class="page__bg" src="/assets/img/beat-2.webp" alt="" width="960" height="540">
+  <div class="page__inner">
+    <h1 class="station">About the station</h1>
+    <p class="plain">Harrow Point Relay is a 404 page wearing a radio station. When you follow a broken link here, the address you asked for is turned into a frequency, and that frequency is the last one the night operator, Edda Marr, was answering when the station went silent.</p>
+
+    <h2>How it works</h2>
+    <p>Each missing address is hashed into a stable FM frequency between 88.1 and 107.9 MHz, and into one of nine short broadcasts written for people who are lost. The same broken link always tunes to the same place. Scroll through the station, then drag the needle to your frequency: the static clears, the words come through one at a time, and the last word is always the way home.</p>
+    <p>The station remembers you, on your own device only. Come back and the operator notices. Come back a third time and something on the desk has changed. Your visits are written into the log in red ink.</p>
+    <p>There is one channel the dial was never meant to find.</p>
+
+    <h2>Getting around</h2>
+    <p>The way home is always in the bar at the top of every page. The 404 page explains what went wrong in plain words, guesses where you meant to go, and has a Skip link straight to the exits. The tuning works with a mouse, a finger, or the keyboard (arrow keys, Page Up/Down, Home, End). If your device asks for reduced motion, the film becomes a set of still pictures with captions, and nothing animates. Sound is off until you turn it on.</p>
+
+    <h2 id="credits">Credits and AI disclosure</h2>
+    <dl class="credits">
+      <dt>Code and writing</dt>
+      <dd>Built with Claude Code (Anthropic) as an AI coding assistant, directed by the team, during the hackathon window.</dd>
+      <dt>Background film</dt>
+      <dd>The ten-second film of the cliff, the station and the desk was generated with Kling AI. No text is baked into it; every word on the page is real HTML.</dd>
+      <dt>Sound</dt>
+      <dd>Made live in your browser with the Web Audio API. No recorded audio.</dd>
+      <dt>Fonts</dt>
+      <dd><a href="https://fonts.google.com/specimen/Bebas+Neue">Bebas Neue</a> by Dharma Type (SIL Open Font License) and <a href="https://fonts.google.com/specimen/Special+Elite">Special Elite</a> by Astigmatic (Apache License 2.0), self-hosted.</dd>
+      <dt>Hosting</dt>
+      <dd>Cloudflare Workers with static assets. Every unknown path returns a real HTTP 404.</dd>
+    </dl>
+    <p class="small">Made for the <a href="https://hax.baby/hack404/">haX.baby 404 hackathon</a>. Edda Marr and Harrow Point are fictional.</p>
+  </div>
+</main>
+<footer class="foot">
+  <p>Harrow Point Relay is a 404 page made for the <a href="https://hax.baby/hack404/">haX.baby 404 hackathon</a>. Built with Claude Code; the background film was generated with Kling AI. <a href="/about#credits">Credits and AI disclosure</a>.</p>
+</footer>
+</body>
+</html>

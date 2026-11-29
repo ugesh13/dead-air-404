@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>404 · Dead air on {{FREQ}} MHz · Harrow Point Relay</title>
+<meta name="description" content="This page doesn't exist (404). The address became a radio frequency on a silent coastal station. Tune in, or go home.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#12090c">
+<meta name="color-scheme" content="dark">
+<meta property="og:title" content="Dead air on {{FREQ}} MHz">
+<meta property="og:description" content="A 404 page that is also the last broadcast of a coastal radio station.">
+<meta property="og:image" content="/assets/img/og.jpg">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/bebas-neue.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/img/beat-1.webp" as="image" type="image/webp">
+<link rel="stylesheet" href="/assets/css/station.css">
+<script type="module" src="/assets/js/dead-air.js"></script>
+</head>
+<!-- If the static is ever too loud, try the old band. Low. Below the numbers. -->
+<body class="page-404">
+<a class="skip" href="#way-home" data-i18n="skip">Skip to the way home</a>
+
+<header class="bar">
+  <a class="bar__brand" href="/"><span class="bar__dot" aria-hidden="true"></span>Harrow Point Relay</a>
+  <nav class="bar__nav" aria-label="Ways out">
+    <a class="btn" href="/" data-i18n="nav.home">Home</a>
+    <a class="btn" href="/" id="back-link" data-i18n="nav.back">Back</a>
+    <a class="btn btn--quiet" href="#way-home" data-i18n="nav.skip">Skip</a>
+    <button class="btn btn--quiet" type="button" id="sound-toggle" aria-pressed="false" hidden>Sound: off</button>
+  </nav>
+</header>
+
+<main id="main">
+  <section class="hero" aria-labelledby="hero-title">
+    <img class="hero__bg" src="/assets/img/beat-1.webp" alt="" width="960" height="540" fetchpriority="high">
+    <div class="hero__inner">
+      <p class="rec"><span class="rec__dot" aria-hidden="true"></span><span data-i18n="rec">Error 404</span> <span aria-hidden="true">·</span> <span id="rec-note">Off air since 03:17</span></p>
+      <h1 id="hero-title" class="station">Dead air on <span class="nowrap"><span data-freq>{{FREQ}}</span>&nbsp;MHz</span></h1>
+      <p class="plain" data-i18n="hero.plain"><code class="path" data-path>{{PATH}}</code> doesn't exist on this site. That's a <strong>404</strong>: the link is broken or the address was mistyped. Nothing is wrong with your device.</p>
+      <p class="plain" data-i18n="hero.more">Here, every lost address becomes a radio frequency. Yours was the one the night operator was answering when the station went silent. Scroll down to tune in, or <a href="/">go home</a> any time.</p>
+      <div class="lang-row" data-lang-switch hidden></div>
+      <p class="scroll-cue" aria-hidden="true">scroll to tune in <span>&darr;</span></p>
+    </div>
+  </section>
+
+  <section class="film" id="film" aria-labelledby="film-title">
+    <h2 id="film-title" class="sr-only">What happened at the station, in six moments</h2>
+    <div class="film__stage" aria-hidden="true">
+      <img class="film__still is-active" src="/assets/img/beat-1.webp" alt="" width="960" height="540">
+      <img class="film__still" data-src="/assets/img/beat-2.webp" alt="" width="960" height="540">
+      <img class="film__still" data-src="/assets/img/beat-3.webp" alt="" width="960" height="540">
+      <img class="film__still" data-src="/assets/img/beat-4.webp" alt="" width="960" height="540">
+      <img class="film__still" data-src="/assets/img/beat-5.webp" alt="" width="960" height="540">
+      <img class="film__still" data-src="/assets/img/beat-6.webp" alt="" width="960" height="540">
+      <video class="film__video" muted playsinline preload="none" disablepictureinpicture tabindex="-1"></video>
+      <div class="film__grain"></div>
+    </div>
+    <ol class="beats">
+      <li class="beat">
+        <img class="beat__img" src="/assets/img/beat-1.webp" loading="lazy" width="960" height="540" alt="A red beacon blinking through thick fog above a sea cliff.">
+        <div class="card">
+          <p class="card__time">03:17</p>
+          <p>The fog came in off the water and sat down on the cliff like it meant to stay.</p>
+        </div>
+      </li>
+      <li class="beat">
+        <img class="beat__img" src="/assets/img/beat-2.webp" loading="lazy" width="960" height="540" alt="A lattice radio tower and a small concrete station on the cliff edge, one window lit.">
+        <div class="card">
+          <p class="card__time">Harrow Point Relay</p>
+          <p>For eleven years this station read the weather, and the way back, to anyone lost on the coast road.</p>
+        </div>
+      </li>
+      <li class="beat">
+        <img class="beat__img" src="/assets/img/beat-3.webp" loading="lazy" width="960" height="540" alt="The station door stands open onto a wet gravel yard.">
+        <div class="card">
+          <p class="card__time">The door</p>
+          <p>Somebody always answered. Then, one night, in the middle of a sentence, nobody did.</p>
+        </div>
+      </li>
+      <li class="beat">
+        <img class="beat__img" src="/assets/img/beat-4.webp" loading="lazy" width="960" height="540" alt="A dark room. A desk lamp glows beside a steaming mug and an open logbook.">
+        <div class="card">
+          <p class="card__time">The room</p>
+          <p data-visit-2="The lamp is still on. Someone has moved the chair a little closer to the window since you were last here." data-visit-3="The lamp is still on. There are two cups on the desk now. One of them is yours.">The lamp is still on. The tea is still steaming. It has been steaming for a very long time.</p>
+        </div>
+      </li>
+      <li class="beat">
+        <img class="beat__img" src="/assets/img/beat-5.webp" loading="lazy" width="960" height="540" alt="On the desk: an open logbook, a red recording light, and a brass tuning dial.">
+        <div class="card card--ink">
+          <p class="card__time">The dial</p>
+          <p>The dial never moved. It is still tuned to the last frequency anyone asked for. <span class="ink">Yours. <span data-freq>{{FREQ}}</span>&nbsp;MHz.</span></p>
+        </div>
+      </li>
+      <li class="beat">
+        <img class="beat__img" src="/assets/img/beat-6.webp" loading="lazy" width="960" height="540" alt="Through the station window, a grey road winds away along the cliff.">
+        <div class="card">
+          <p class="card__time">The road</p>
+          <p>The road out is right there, through the window. But the broadcast never finished. Listen first.</p>
+        </div>
+      </li>
+    </ol>
+  </section>
+
+  <section class="tuner" id="tuner" aria-labelledby="tuner-title">
+    <canvas class="tuner__static" width="160" height="90" aria-hidden="true"></canvas>
+    <div class="tuner__inner">
+      <h2 id="tuner-title" class="station" data-i18n="tuner.title">Tune in</h2>
+      <p class="hint" id="tuner-hint" data-i18n="tuner.hint">The dial remembers your frequency: <strong><span data-freq>{{FREQ}}</span>&nbsp;MHz</strong>. Drag the needle, tap the scale, or focus it and use the arrow keys. The static clears as you get close.</p>
+
+      <div class="radio" data-js-only hidden>
+        <div class="band" role="radiogroup" aria-label="Band">
+          <button type="button" role="radio" aria-checked="true" data-band="fm">FM</button>
+          <button type="button" role="radio" aria-checked="false" data-band="am" tabindex="-1">AM</button>
+        </div>
+        <div class="dial" id="dial" role="slider" tabindex="0" aria-label="Tuning dial" aria-valuemin="88" aria-valuemax="108" aria-valuenow="88" aria-valuetext="no signal" aria-describedby="tuner-hint">
+          <div class="dial__scale" id="dial-scale" aria-hidden="true"></div>
+          <div class="dial__needle" id="needle" aria-hidden="true"></div>
+        </div>
+        <div class="readout" aria-hidden="true">
+          <span class="readout__num" id="readout">88.0</span><span class="readout__unit" id="readout-unit">MHz</span>
+          <span class="meter" id="meter"><i></i><i></i><i></i><i></i><i></i></span>
+          <span class="readout__lock" id="lock-label">searching</span>
+        </div>
+        <p class="broadcast" id="broadcast" aria-hidden="true"></p>
+        <p class="sr-only" id="tuner-status" aria-live="polite"></p>
+        <div class="tuner__actions">
+          <button type="button" class="btn" id="auto-tune" data-i18n="tuner.auto">Tune it for me</button>
+        </div>
+      </div>
+
+      <details class="transcript">
+        <summary data-i18n="transcript">Read the transcript instead</summary>
+        <p id="transcript">{{TRANSCRIPT}}</p>
+        <p><a href="/">Go home</a></p>
+      </details>
+    </div>
+  </section>
+
+  <section class="way-home" id="way-home" tabindex="-1" aria-labelledby="home-title">
+    <div class="way-home__inner">
+      <h2 id="home-title" class="station" data-i18n="home.title">The way home</h2>
+      <p class="plain" data-i18n="home.intro">You don't have to finish the story. The page you asked for, <code class="path" data-path>{{PATH}}</code>, isn't here, but these are.</p>
+      <p><a class="home-link" href="/" data-i18n="home.cta">Take me home <span aria-hidden="true">&rarr;</span></a></p>
+      <div class="lang-row" data-lang-switch hidden></div>
+      <p class="guess" id="guess"{{GUESS_HIDDEN}}><span data-i18n="guess">Did you mean</span> <a id="guess-link" href="{{GUESS_HREF}}">{{GUESS_TITLE}} <span class="path">({{GUESS_HREF}})</span></a>?</p>
+
+      <form class="search" id="search" role="search" data-js-only hidden>
+        <label for="search-input" data-i18n="search.label">Where were you trying to go?</label>
+        <input id="search-input" type="search" autocomplete="off" placeholder="about, log, home..." aria-describedby="search-count">
+        <p class="sr-only" id="search-count" aria-live="polite"></p>
+      </form>
+      <ul class="routes" id="routes">
+        <li><a href="/">The station</a> <span>home, off air</span></li>
+        <li><a href="/about">About the station</a> <span>the story and the credits</span></li>
+        <li><a href="/log">The station log</a> <span>the last pages</span></li>
+      </ul>
+
+
+      <section class="guestbook" id="guestbook" aria-labelledby="gb-title" hidden>
+        <h3 id="gb-title" data-i18n="gb.title">Guestbook of the lost</h3>
+        <p data-i18n="gb.intro">Leave a short, kind note for the next person who gets lost here.</p>
+        <ol class="guestbook__notes" id="gb-notes"></ol>
+        <form class="guestbook__form" id="gb-form">
+          <label for="gb-text" data-i18n="gb.label">Your note (up to 140 characters)</label>
+          <textarea id="gb-text" name="text" maxlength="140" rows="2" required aria-describedby="gb-count gb-status"></textarea>
+          <div class="guestbook__row">
+            <span class="small" id="gb-count">0 / 140</span>
+            <button type="submit" class="btn" data-i18n="gb.send">Leave it on the desk</button>
+          </div>
+          <p class="guestbook__status" id="gb-status" role="status"></p>
+        </form>
+      </section>
+      <figure class="logbook" id="logbook" data-js-only hidden>
+        <figcaption>Tonight's log</figcaption>
+        <ol id="log-entries">
+          <li class="logbook__old"><time>03:17</time> Broadcast interrupted mid-sentence. No further entries in this hand.</li>
+        </ol>
+      </figure>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <p>Harrow Point Relay is a 404 page made for the <a href="https://hax.baby/hack404/">haX.baby 404 hackathon</a>. Built with Claude Code; the background film was generated with Kling AI. <a href="/about#credits">Credits and AI disclosure</a>.</p>
+</footer>
+</body>
+</html>

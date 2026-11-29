@@ -1,0 +1,20 @@
+{
+  "name": "dead-air-404",
+  "version": "1.0.0",
+  "description": "Harrow Point Relay: a 404 page that is also the last broadcast of a silent coastal radio station.",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "test:status": "node tests/status.mjs",
+    "test:browser": "node tests/browser.mjs",
+    "test": "node tests/status.mjs && node tests/browser.mjs"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "axe-core": "^4.14.1",
+    "playwright": "^1.63.0",
+    "wrangler": "^4.169.1"
+  },
+  "private": true,
+  "type": "module"
+}

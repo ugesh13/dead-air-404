@@ -1,0 +1,23 @@
+{
+  // Cloudflare Workers config for Harrow Point Relay (Dead Air 404).
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "dead-air-404",
+  "main": "src/worker.js",
+  "compatibility_date": "2025-10-01",
+  "assets": {
+    // Real files (/, /about, /log, images, video, scripts) are served from here.
+    "directory": "./public",
+    "binding": "ASSETS",
+    "html_handling": "auto-trailing-slash",
+    // Unknown paths fall through to src/worker.js, which answers with HTTP 404.
+    // Do NOT change this to "single-page-application": that would return 200.
+    "not_found_handling": "none"
+  },
+  // Lets the Worker import src/broadcast.html as a string.
+  "rules": [{ "type": "Text", "globs": ["**/*.html"], "fallthrough": true }],
+  // Guestbook of the lost (optional). Without this the site works and the guestbook hides.
+  // To turn it on: run `npx wrangler kv namespace create GUESTBOOK`, then remove the two
+  // slashes at the start of the next line and paste the id it printed.
+  // "kv_namespaces": [{ "binding": "GUESTBOOK", "id": "PASTE_THE_ID_HERE" }],
+  "observability": { "enabled": true }
+}
