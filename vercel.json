@@ -5,7 +5,7 @@
   "installCommand": "echo skip-install",
   "outputDirectory": "public",
   "cleanUrls": true,
-  "rewrites": [{ "source": "/:path*", "destination": "/api/broadcast?__p=/:path*" }],
+  "rewrites": [{ "source": "/(.*)", "destination": "/api/broadcast?__p=/$1" }],
   "headers": [
     {
       "source": "/(.*)",

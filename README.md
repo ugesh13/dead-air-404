@@ -3,6 +3,11 @@
 A 404 page that is also the last broadcast of a silent coastal radio station.
 Made for the [haX.baby 404 hackathon](https://hax.baby/hack404/) (world: **Haunted, "The Last Transmission"**).
 
+- **Live:** https://dead-air-404-rho.vercel.app
+- **A broken URL to try:** https://dead-air-404-rho.vercel.app/deep/lost/page
+- **Hosting:** Vercel (static files + one Edge function). The same code also runs on Cloudflare
+  Workers (`wrangler.jsonc`), but the live entry is on Vercel.
+
 When you follow a broken link, the address you asked for becomes a radio frequency. It is the
 frequency the night operator was answering when the station went quiet at 03:17. You scroll
 through the fog to the station desk, then tune the dial yourself. The static clears, the last
@@ -37,26 +42,25 @@ broadcast comes through one word at a time, and its final word is a working link
   real page from typos (`/abuot` → About, `/blog/...` → the log). Works with no JavaScript, no
   history, no sound and no motion.
 
-### Side quests (all six)
+### Side quests (real status on the live site)
 
-1. **Guestbook of the lost:** leave a short kind note for the next lost visitor. Stored in
-   Cloudflare KV, 140 characters, links refused, blocklist, one note per minute per visitor
-   (hashed, never a raw IP), capped at 200 notes. Optional: without KV the page works and the
-   guestbook simply hides.
-2. **It knows the way back:** typo-tolerant "Did you mean" plus a "Where were you trying to go?" box.
-3. **Sound, with a mute:** sea static and a warm carrier hum made live with Web Audio. Off until
-   you press the visible Sound button. Never autoplays.
-4. **Works offline:** a service worker keeps the station, the stills and the 404 page, so a dead
-   link still answers (with a 404) when the network is gone.
-5. **A secret for the curious:** there is a channel below the band. The log page hints at it.
-   Finding it changes the home page.
-6. **Lost in three languages:** English, हिन्दी (Hindi) and ಕನ್ನಡ (Kannada) for everything a lost
-   visitor needs: what broke, the way home, the controls. Remembered per visitor, defaults from the
-   browser language. The broadcast itself stays in the operator's English, and says so.
+| # | Side quest | Live on Vercel? |
+|---|---|---|
+| 1 | **Guestbook of the lost** | **No, switched off.** The code is in the repo (`src/guestbook.js`: 140 characters, links refused, blocklist, one note per minute per hashed visitor, 200-note cap), but it needs a key-value store. Vercel has no store wired up, so the API answers `enabled: false` and the guestbook stays hidden. It works on Cloudflare with a KV namespace (steps below). We are not claiming this one on the live site. |
+| 2 | **It knows the way back** | Yes. Typo-tolerant "Did you mean" (`/abuot` → About) plus a "Where were you trying to go?" box. |
+| 3 | **Sound, with a mute** | Yes. Sea static and a carrier hum made live with Web Audio. Off until you press the visible Sound button. Never autoplays. |
+| 4 | **Works offline** | Yes. A service worker keeps the station, the stills and the 404 page, so a dead link still answers when the network is gone. |
+| 5 | **A secret for the curious** | Yes. There is a channel below the band. The log page hints at it. Finding it changes the home page. |
+| 6 | **Lost in three languages** | Yes. English, हिन्दी (Hindi) and ಕನ್ನಡ (Kannada) for everything a lost visitor needs. The broadcast itself stays in the operator's English, and says so. The translations were machine-assisted and have not had a native-speaker review. |
+
+So: **5 of 6 side quests are live**; the guestbook is built but off.
 
 ## How it's built
 
-- **Cloudflare Workers + Static Assets.** No framework, no build step. Plain HTML, CSS and ES modules.
+- **No framework.** Plain HTML, CSS and ES modules. Runs on **Vercel** (live) or **Cloudflare Workers**.
+- On Vercel: `vercel.json` serves real files first, then rewrites every other path to
+  `api/broadcast.js`, an Edge function that renders the 404 page and returns **HTTP 404**.
+  `scripts/vercel-build.mjs` turns `src/broadcast.html` into a module the function can import.
 - `public/` holds the real pages (`/`, `/about`, `/log`), CSS, JS, fonts, stills and the film.
   These are served directly with HTTP 200.
 - `src/worker.js` only runs when no real file matches. It renders `src/broadcast.html` with the
@@ -74,9 +78,12 @@ public/            real pages and assets (served as-is, 200)
   assets/js/       dead-air.js (404 page), freq.js, fragments.js, i18n.js, sound.js, lobby.js
   assets/video/    scrub-960.mp4 (2 MB), scrub-640.mp4 (0.9 MB), every frame a keyframe
 src/
-  worker.js        unknown path -> Dead Air page with status 404
+  worker.js        Cloudflare: unknown path -> Dead Air page with status 404
   broadcast.html   the 404 page template
   guestbook.js     optional guestbook API (Cloudflare KV)
+api/
+  broadcast.js     Vercel: unknown path -> Dead Air page with status 404
+vercel.json        Vercel config (rewrite to api/broadcast, headers, CSP)
 tests/
   status.mjs       proves 404 status on many nonsense URLs, 200 on real ones
   browser.mjs      Playwright + axe: console errors, a11y, keyboard, phone, reduced motion, offline...
@@ -84,6 +91,15 @@ wrangler.jsonc     Cloudflare config
 ```
 
 ### The 404 routing setup (why it really returns 404)
+
+**On Vercel (live).** In `vercel.json`, real files in `public/` are served first with 200
+(`cleanUrls` makes `/about` serve `about.html`). Anything else hits the catch-all rewrite
+`/(.*)` → `/api/broadcast`, which always answers `status: 404`. A rewrite is not a redirect, so
+the browser never sees a 3xx. We deliberately do **not** set `trailingSlash`: with
+`"trailingSlash": false` Vercel answers `/lost/` with a **308 redirect** before the 404, which
+would break the "no redirect" rule. (We found and fixed exactly that on 30 Nov.)
+
+**On Cloudflare.**
 
 In `wrangler.jsonc`:
 
@@ -100,6 +116,36 @@ through to `src/worker.js`, which answers with `status: 404` for any path: top-l
 nested (`/a/b/c`), trailing slashes, `/404`, odd characters, very long paths. There is no
 redirect to a `/404` page, and the 404 page itself is not a file you can load with a 200.
 Missing files under `/assets/` get a tiny plain-text 404 instead of the whole page.
+
+## Verify the 404 (the hard gate)
+
+Run these yourself. On Windows use `curl.exe` instead of `curl`. `-I` asks for headers only and
+does **not** follow redirects, so a 3xx would show up here.
+
+```bash
+curl -I https://dead-air-404-rho.vercel.app/this-route-does-not-exist
+curl -I https://dead-air-404-rho.vercel.app/deep/lost/page
+curl -I https://dead-air-404-rho.vercel.app/a/b/c
+curl -I https://dead-air-404-rho.vercel.app/lost-with-a-slash/
+curl -I https://dead-air-404-rho.vercel.app/
+curl -I https://dead-air-404-rho.vercel.app/about
+curl -I https://dead-air-404-rho.vercel.app/log
+curl -I https://dead-air-404-rho.vercel.app/privacy
+```
+
+Expected first line of each: `HTTP/2 404` for the first four, `HTTP/2 200` for the last four.
+
+Or run the whole status suite (12 missing URLs including nested, trailing slash, `/404`,
+encoded and 400-character paths; 6 real routes; `redirect: "manual"`, so a 3xx counts as a fail):
+
+```bash
+BASE_URL=https://dead-air-404-rho.vercel.app npm run test:status
+```
+
+<!-- VERIFY_RESULTS -->
+
+In the browser: open a fresh tab, DevTools → Network → filter **Doc**, visit an invented URL, and
+the document row shows status **404**.
 
 ## Run it locally
 
@@ -123,29 +169,28 @@ npx playwright install chromium  # first time only
 npm run test:browser             # full browser checks (a11y, keyboard, phone, offline...)
 ```
 
-Against the live site:
+Against the live site: `BASE_URL=https://dead-air-404-rho.vercel.app npm test`.
 
-```bash
-BASE_URL=https://dead-air-404.YOUR-SUBDOMAIN.workers.dev npm test
-```
+The browser tests stub the Plerdy analytics script (it is third-party and often unreachable from
+CI). Set `REAL_PLERDY=1` to let it load.
 
-Quick manual check with curl (should print `HTTP/2 404` for the first two and `HTTP/2 200` for the last):
-
-```bash
-curl -I https://dead-air-404.YOUR-SUBDOMAIN.workers.dev/this-does-not-exist
-curl -I https://dead-air-404.YOUR-SUBDOMAIN.workers.dev/a/b/c
-curl -I https://dead-air-404.YOUR-SUBDOMAIN.workers.dev/
-```
-
-In the browser: open a fresh tab, open DevTools → Network → filter **Doc**, visit an invented URL,
-and the document row shows status **404**.
-
-Latest local results: 31/31 status checks and every browser check pass (no console errors, no
-broken assets, zero axe WCAG 2.1 AA violations on all pages, keyboard-only tuning, 360px phone, reduced
-motion, offline). On an emulated 400 kbps / 400 ms connection the text paints in about 1.4 s and
+Latest local results (30 Nov 2026): all status checks and 71/71 browser checks pass: no console
+errors, no broken assets, zero axe WCAG 2.1 AA violations on all pages, keyboard-only tuning,
+360px phone with no horizontal scroll, reduced motion (no video downloaded, stills instead),
+offline. A separate pass at 360px with the real CSP switched on found no overflow on any page and
+a visible 3px focus ring on every one of the 30 tab stops of the 404 page. On an emulated 400 kbps / 400 ms connection the text paints in about 1.4 s and
 the page needs about 92 KB before the film starts downloading.
 
-## Deploy to Cloudflare (beginner steps)
+## Deploy to Vercel (how the live site runs)
+
+1. Push the repo to GitHub, then at https://vercel.com/new import it.
+2. Leave **Framework** as "Other". `vercel.json` already sets the build command
+   (`node scripts/vercel-build.mjs`), skips install, and serves `public/`.
+3. Deploy. Then run the curl checks in "Verify the 404" against your new address.
+
+No environment variables are needed. The guestbook stays off on Vercel (no store).
+
+## Deploy to Cloudflare (alternative)
 
 Cloudflare Workers has a free plan that is plenty for this site.
 
@@ -199,7 +244,8 @@ If you skip this, everything else works and the guestbook stays hidden.
 - Speed: first paint is HTML + 1 CSS file + 1 small still. Fonts are self-hosted subsets. The film
   (0.9 MB on phones, 2 MB on larger screens) loads only after the page has settled, never on
   Save-Data or 2G, and the stills tell the story until it arrives.
-- No trackers, no cookies, no third-party requests. Strict Content-Security-Policy.
+- Strict Content-Security-Policy. The one exception to "everything from our own origin" is the
+  Plerdy analytics script (see below), which the CSP allows by name.
 
 ## Credits
 
@@ -208,7 +254,9 @@ If you skip this, everything else works and the guestbook stays hidden.
 - **Fonts:** [Bebas Neue](https://fonts.google.com/specimen/Bebas+Neue) by Dharma Type (SIL Open
   Font License 1.1) and [Special Elite](https://fonts.google.com/specimen/Special+Elite) by
   Astigmatic (Apache License 2.0), self-hosted.
-- **Sound:** synthesised live with the Web Audio API. No recorded audio.
+- **Sound:** synthesised live with the Web Audio API. No recorded audio, no audio files.
+- **Analytics:** [Plerdy](https://www.plerdy.com/) (third-party, loaded from `a.plerdy.com`).
+- **Hosting:** Vercel.
 - **Testing:** [Playwright](https://playwright.dev/) and [axe-core](https://github.com/dequelabs/axe-core) (MPL 2.0).
 - Palette from the haX.baby Haunted brief: blackout cabinet `#12090c`, station lettering `#f1e6d6`,
   recording ink `#ff5c61`, tuning phosphor `#9dff7a`.
@@ -221,7 +269,13 @@ If you skip this, everything else works and the guestbook stays hidden.
 - No other AI tools were used. The Hindi and Kannada translations were written with Claude and
   should be read as machine-assisted.
 
-**Third-party analytics.** The live site loads Plerdy (a third-party UX analytics script from a.plerdy.com) on every page, including the 404 page, to see where visitors click and scroll. It is the only script not served from our own origin, and the CSP allows it by name.
+**Third-party analytics (Plerdy).** Every page, including the 404 page, has the Plerdy snippet in
+its `<head>`. It loads `https://a.plerdy.com/public/js/click/main.js` and sends click, scroll and
+page-view data to Plerdy. Plerdy may set its own cookies or local storage. This is disclosed in
+the footer of every page and on [/privacy](https://dead-air-404-rho.vercel.app/privacy). The
+site itself uses no cookies: it keeps only local storage (visit count, recent lost paths for the
+log, language, secret found) and a service-worker cache of pages. Blocking Plerdy does not break
+anything; the tests run with it stubbed out.
 
 ## License
 
