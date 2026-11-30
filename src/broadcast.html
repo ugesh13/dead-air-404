@@ -3,6 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- BEGIN PLERDY CODE -->
+<script data-plerdy_code='1'>
+(function(w,d){
+  if(w.__plerdyCode)return;
+  w.__plerdyCode=1;
+  w._protocol=w.location.protocol=="https:"?"https://":"http://";
+  w._site_hash_code="84431a049b5eea91a2af5e23794c70b9";
+  w._suid=84108;
+  var s=d.createElement("script");
+  s.async=true;
+  s.referrerPolicy="strict-origin-when-cross-origin";
+  s.src="https://a.plerdy.com/public/js/click/main.js?v="+Math.random();
+  d.head.appendChild(s);
+})(window,document);
+</script>
+<!-- END PLERDY CODE -->
 <title>404 · Dead air on {{FREQ}} MHz · Harrow Point Relay</title>
 <meta name="description" content="This page doesn't exist (404). The address became a radio frequency on a silent coastal station. Tune in, or go home.">
 <meta name="robots" content="noindex">
@@ -30,22 +46,31 @@
     <button class="btn btn--quiet" type="button" id="sound-toggle" aria-pressed="false" hidden>Sound: off</button>
   </nav>
 </header>
+<div class="signal" id="signal" aria-hidden="true" hidden>
+  <div class="signal__track"><i class="signal__needle" id="signal-needle"></i></div>
+  <span class="signal__num"><span id="signal-num">88.0</span> MHz</span>
+</div>
 
 <main id="main">
   <section class="hero" aria-labelledby="hero-title">
     <img class="hero__bg" src="/assets/img/beat-1.webp" alt="" width="960" height="540" fetchpriority="high">
     <div class="hero__inner">
-      <p class="rec"><span class="rec__dot" aria-hidden="true"></span><span data-i18n="rec">Error 404</span> <span aria-hidden="true">·</span> <span id="rec-note">Off air since 03:17</span></p>
+      <p class="rec"><span class="rec__dot" aria-hidden="true"></span><span class="rec__code" data-i18n="rec">Error 404</span> <span aria-hidden="true">·</span> <span id="rec-note">Off air since 03:17</span></p>
       <h1 id="hero-title" class="station">Dead air on <span class="nowrap"><span data-freq>{{FREQ}}</span>&nbsp;MHz</span></h1>
       <p class="plain" data-i18n="hero.plain"><code class="path" data-path>{{PATH}}</code> doesn't exist on this site. That's a <strong>404</strong>: the link is broken or the address was mistyped. Nothing is wrong with your device.</p>
       <p class="plain" data-i18n="hero.more">Here, every lost address becomes a radio frequency. Yours was the one the night operator was answering when the station went silent. Scroll down to tune in, or <a href="/">go home</a> any time.</p>
       <div class="lang-row" data-lang-switch hidden></div>
-      <p class="scroll-cue" aria-hidden="true">scroll to tune in <span>&darr;</span></p>
+      <div class="hero__actions">
+        <a class="btn btn--solid btn--big cta" href="/" data-i18n="home.cta">Take me home <span aria-hidden="true">&rarr;</span></a>
+        <a class="btn btn--big" href="#film" data-i18n="hero.start">Hear what happened <span aria-hidden="true">&darr;</span></a>
+        <a class="btn btn--big" href="#tuner" data-i18n="hero.dial">Skip to the dial</a>
+      </div>
     </div>
   </section>
 
   <section class="film" id="film" aria-labelledby="film-title">
     <h2 id="film-title" class="sr-only">What happened at the station, in six moments</h2>
+    <a class="btn btn--solid btn--big jump" id="jump-dial" href="#tuner" data-js-only hidden><span data-i18n="hero.dial">Skip to the dial</span> <span aria-hidden="true">&darr;</span></a>
     <div class="film__stage" aria-hidden="true">
       <img class="film__still is-active" src="/assets/img/beat-1.webp" alt="" width="960" height="540">
       <img class="film__still" data-src="/assets/img/beat-2.webp" alt="" width="960" height="540">
@@ -117,15 +142,18 @@
           <div class="dial__scale" id="dial-scale" aria-hidden="true"></div>
           <div class="dial__needle" id="needle" aria-hidden="true"></div>
         </div>
-        <div class="readout" aria-hidden="true">
-          <span class="readout__num" id="readout">88.0</span><span class="readout__unit" id="readout-unit">MHz</span>
-          <span class="meter" id="meter"><i></i><i></i><i></i><i></i><i></i></span>
-          <span class="readout__lock" id="lock-label">searching</span>
+        <div class="readout">
+          <button type="button" class="nudge-btn" id="tune-down" aria-label="Tune down one step">&lsaquo;</button>
+          <span class="readout__num" id="readout" aria-hidden="true">88.0</span><span class="readout__unit" id="readout-unit" aria-hidden="true">MHz</span>
+          <button type="button" class="nudge-btn" id="tune-up" aria-label="Tune up one step">&rsaquo;</button>
+          <span class="meter" id="meter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+          <span class="readout__lock" id="lock-label" aria-hidden="true">searching</span>
         </div>
         <p class="broadcast" id="broadcast" aria-hidden="true"></p>
         <p class="sr-only" id="tuner-status" aria-live="polite"></p>
         <div class="tuner__actions">
           <button type="button" class="btn" id="auto-tune" data-i18n="tuner.auto">Tune it for me</button>
+          <a class="btn btn--solid" id="lock-home" href="/" hidden><span data-i18n="lock.home">Signal clear. Take me home</span>&nbsp;<span aria-hidden="true">&rarr;</span></a>
         </div>
       </div>
 
@@ -141,7 +169,7 @@
     <div class="way-home__inner">
       <h2 id="home-title" class="station" data-i18n="home.title">The way home</h2>
       <p class="plain" data-i18n="home.intro">You don't have to finish the story. The page you asked for, <code class="path" data-path>{{PATH}}</code>, isn't here, but these are.</p>
-      <p><a class="home-link" href="/" data-i18n="home.cta">Take me home <span aria-hidden="true">&rarr;</span></a></p>
+      <p><a class="btn btn--solid btn--big home-link" href="/" data-i18n="home.cta">Take me home <span aria-hidden="true">&rarr;</span></a></p>
       <div class="lang-row" data-lang-switch hidden></div>
       <p class="guess" id="guess"{{GUESS_HIDDEN}}><span data-i18n="guess">Did you mean</span> <a id="guess-link" href="{{GUESS_HREF}}">{{GUESS_TITLE}} <span class="path">({{GUESS_HREF}})</span></a>?</p>
 
@@ -183,6 +211,7 @@
 
 <footer class="foot">
   <p>Harrow Point Relay is a 404 page made for the <a href="https://hax.baby/hack404/">haX.baby 404 hackathon</a>. Built with Claude Code; the background film was generated with Kling AI. <a href="/about#credits">Credits and AI disclosure</a>.</p>
+  <p class="foot__privacy" data-i18n="foot.privacy">This site uses Plerdy analytics and your browser's local storage. <a href="/privacy">Privacy notice</a>.</p>
 </footer>
 </body>
 </html>

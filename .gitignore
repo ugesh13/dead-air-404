@@ -4,3 +4,5 @@ node_modules/
 test-results/
 *.log
 wrangler.guestbook-test.jsonc
+api/_template.js
+scratch/

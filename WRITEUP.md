@@ -34,3 +34,5 @@ reduced motion (no video at all), and passes axe with zero WCAG 2.1 AA violation
 
 **AI disclosure.** Claude Code (Anthropic) wrote the code, copy and tests under our direction. The
 background film was generated with Kling AI. Fonts: Bebas Neue (OFL) and Special Elite (Apache 2.0).
+
+**Third-party analytics.** The live site loads Plerdy (a third-party UX analytics script from a.plerdy.com) on every page, including the 404 page, to see where visitors click and scroll. It is the only script not served from our own origin, and the CSP allows it by name.
