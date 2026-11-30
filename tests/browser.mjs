@@ -18,6 +18,16 @@ const check = (ok, msg) => { console.log(`${ok ? "PASS" : "FAIL"}  ${msg}`); if 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const browser = await chromium.launch();
+// Plerdy (third-party analytics) is not our code and may be unreachable from CI or a
+// sandbox. Stub it so these checks measure only this site. Set REAL_PLERDY=1 to let it load.
+if (!process.env.REAL_PLERDY) {
+  const newContext = browser.newContext.bind(browser);
+  browser.newContext = async (opts) => {
+    const ctx = await newContext(opts);
+    await ctx.route(/^https:\/\/[^/]*plerdy\.com\//, (r) => r.fulfill({ status: 200, contentType: "text/javascript", body: "" }));
+    return ctx;
+  };
+}
 
 function watch(page) {
   const problems = [];
