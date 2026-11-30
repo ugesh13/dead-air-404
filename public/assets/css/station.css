@@ -365,6 +365,41 @@ dl.credits dd { margin: 0.2rem 0 0; color: var(--bone); }
 .jump { right: auto; left: 50%; transform: translate(-50%, 0.6rem); min-height: 3rem; padding: 0.8rem 1.4rem; }
 .jump.is-on { transform: translate(-50%, 0); }
 
+/* ---- Ink reveal on the first screen only ----
+   Each block of the hero bleeds in like wet ink: a soft-edged mask sweeps across it
+   while it sharpens from a blur, staggered top to bottom, on the expo-out curve.
+   Pure CSS, no scripts, so text is in the DOM (and read by screen readers) from the
+   first byte and the controls are clickable the whole time. The page background is
+   untouched. After the animation each element falls back to its normal style.
+   Reduced motion: no animation at all, everything is simply there. */
+@media (prefers-reduced-motion: no-preference) {
+  .hero .rec, .hero h1, .hero .plain, .hero .lang-row {
+    animation: ink-in 0.9s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+    animation-delay: calc(var(--i, 0) * 1ms);
+    -webkit-mask-image: linear-gradient(100deg, #000 0%, #000 38%, transparent 62%);
+    mask-image: linear-gradient(100deg, #000 0%, #000 38%, transparent 62%);
+    -webkit-mask-size: 260% 100%; mask-size: 260% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;
+  }
+  .hero .rec { --i: 0; }
+  .hero h1 { --i: 80; animation-duration: 1.1s; }
+  .hero .plain:nth-of-type(2) { --i: 220; }
+  .hero .plain:nth-of-type(3) { --i: 320; }
+  .hero .lang-row { --i: 400; }
+  .hero__actions .btn { animation: ink-settle 0.7s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+  .hero__actions .btn:nth-child(1) { animation-delay: 480ms; }
+  .hero__actions .btn:nth-child(2) { animation-delay: 560ms; }
+  .hero__actions .btn:nth-child(3) { animation-delay: 640ms; }
+}
+@keyframes ink-in {
+  from { -webkit-mask-position: 100% 0; mask-position: 100% 0; opacity: 0; filter: blur(7px); transform: translateY(0.35em); }
+  45% { opacity: 1; }
+  to { -webkit-mask-position: 0 0; mask-position: 0 0; opacity: 1; filter: blur(0); transform: none; }
+}
+@keyframes ink-settle {
+  from { opacity: 0; transform: translateY(0.6rem) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
