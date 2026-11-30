@@ -78,7 +78,9 @@ code, .path { font-family: var(--type); font-size: inherit; color: var(--bone); 
 }
 .bar__brand { font: var(--fs-xl)/1 var(--station); letter-spacing: 0.08em; text-decoration: none; display: flex; align-items: center; gap: 0.5rem; white-space: nowrap; }
 .bar__dot, .rec__dot { width: 0.55rem; height: 0.55rem; border-radius: 50%; background: var(--ink-deep); box-shadow: 0 0 10px var(--ink-deep); flex: none; }
-.bar__nav { display: flex; gap: 0.35rem; flex-wrap: nowrap; }
+.bar__nav { display: flex; gap: 0.35rem; flex-wrap: nowrap; min-width: 0; overflow-x: auto; scrollbar-width: none; padding: 3px; margin: -3px; }
+.bar__nav::-webkit-scrollbar { display: none; }
+.bar__brand { flex: none; }
 .btn {
   font: 600 var(--fs-sm)/1 var(--ui); letter-spacing: 0.02em;
   color: var(--bone); background: rgba(241,230,214,0.08); border: 1px solid rgba(241,230,214,0.35);
@@ -229,7 +231,7 @@ code, .path { font-family: var(--type); font-size: inherit; color: var(--bone); 
 #auto-tune.is-nudging { border-color: var(--phosphor); color: #fff; animation: beckon 2.2s ease-in-out infinite; }
 @keyframes beckon { 50% { box-shadow: 0 0 0 6px rgba(157,255,122,0.18); } }
 .transcript { margin-top: 1.5rem; color: var(--bone); }
-.transcript summary { cursor: pointer; font-family: var(--type); color: var(--bone-dim); min-height: 2.4rem; display: flex; align-items: center; }
+.transcript summary { cursor: pointer; font-family: var(--type); color: var(--bone-dim); min-height: 2.75rem; display: flex; align-items: center; }
 .transcript summary::-webkit-details-marker { display: none; }
 .transcript summary::before { content: "+ "; margin-right: 0.3rem; }
 .transcript[open] summary::before { content: "- "; }
@@ -494,3 +496,13 @@ dl.credits dd { margin: 0.2rem 0 0; color: var(--bone); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
+
+/* Responsive hardening: very narrow phones, browser zoom and large text. */
+.btn--big, .actions .btn { white-space: normal; text-align: center; }
+@media (max-width: 380px) {
+  .bar__brand::after { content: none; }
+  .bar .btn { padding-left: 0.5rem; padding-right: 0.5rem; }
+}
+.bar__nav .btn { flex: none; }
+.hero__inner, .tuner__inner, .page__inner, .way-home__inner { min-width: 0; }
+.station { overflow-wrap: anywhere; }
