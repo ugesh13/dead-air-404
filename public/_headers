@@ -7,5 +7,14 @@
 /assets/*
   Cache-Control: public, max-age=604800
 
+# Code and styles change between versions: always revalidate (cheap 304s).
+/assets/css/*
+  ! Cache-Control
+  Cache-Control: no-cache
+
+/assets/js/*
+  ! Cache-Control
+  Cache-Control: no-cache
+
 /sw.js
   Cache-Control: no-cache
