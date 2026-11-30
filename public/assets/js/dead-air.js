@@ -187,6 +187,38 @@ applyMotionMode();
 reduceMotion.addEventListener?.("change", applyMotionMode);
 setupFilm();
 
+/* ---------- Signal strip: scrolling is tuning ---------- */
+// A thin dial under the bar. As you read down the page the needle drifts
+// from the bottom of the band toward your frequency, so progress is shown
+// in the page's own language. It hands over to the real dial at the tuner.
+function setupSignal() {
+  const strip = $("#signal");
+  const sNeedle = $("#signal-needle");
+  const sNum = $("#signal-num");
+  const jump = $("#jump-dial");
+  const film = $("#film");
+  const tuner = $("#tuner");
+  strip.hidden = false;
+  let queued = false;
+  const update = () => {
+    queued = false;
+    const tunerTop = tuner.offsetTop - window.innerHeight * 0.4;
+    const y = window.scrollY;
+    const p = tunerTop > 0 ? clamp(y / tunerTop, 0, 1) : 1;
+    const f = FM_MIN + (target - FM_MIN) * p;
+    sNeedle.style.left = `${((f - FM_MIN) / (FM_MAX - FM_MIN)) * 100}%`;
+    sNum.textContent = f.toFixed(1);
+    const filmTop = film.offsetTop, filmEnd = filmTop + film.offsetHeight - window.innerHeight;
+    strip.classList.toggle("is-on", y > window.innerHeight * 0.35 && p < 1);
+    jump.classList.toggle("is-on", y > filmTop + window.innerHeight * 0.3 && y < filmEnd);
+  };
+  const onScroll = () => { if (!queued) { queued = true; requestAnimationFrame(update); } };
+  window.addEventListener("scroll", onScroll, { passive: true });
+  window.addEventListener("resize", onScroll);
+  update();
+}
+setupSignal();
+
 /* ---------- Sound (off until asked) ---------- */
 let sound = null;
 const soundBtn = $("#sound-toggle");
@@ -211,6 +243,8 @@ const broadcast = $("#broadcast");
 const status = $("#tuner-status");
 const canvas = $(".tuner__static");
 const tunerEl = $("#tuner");
+const lockHome = $("#lock-home");
+const autoBtn = $("#auto-tune");
 
 const BANDS = {
   fm: { min: FM_MIN, max: FM_MAX, step: 0.1, big: 1, unit: "MHz", spoken: "megahertz", target: target, fmt: (v) => v.toFixed(1) },
@@ -341,12 +375,17 @@ function render(reshuffle = false) {
   }
   if (isLocked !== locked) {
     locked = isLocked;
-    if (locked) onLock(); else broadcast.setAttribute("aria-hidden", "true");
+    if (locked) onLock(); else { broadcast.setAttribute("aria-hidden", "true"); lockHome.hidden = true; }
   }
 }
 
 function onLock() {
   broadcast.removeAttribute("aria-hidden");
+  lockHome.hidden = false;
+  autoBtn.classList.remove("is-nudging");
+  tunerEl.classList.remove("just-locked");
+  void tunerEl.offsetWidth; // restart the sweep
+  tunerEl.classList.add("just-locked");
   sound?.chime();
   if (band === "am") {
     store.set("da.secret", true);
@@ -397,6 +436,40 @@ dial.addEventListener("pointerdown", (e) => {
 });
 dial.addEventListener("pointermove", (e) => { if (dial.hasPointerCapture(e.pointerId)) setValue(valueFromPointer(e)); });
 
+// On a phone one tenth of a megahertz is under two pixels wide, so a finger
+// can't land it exactly. When you let go close enough, the signal pulls the
+// needle the rest of the way in.
+const CAPTURE = { fm: 0.35, am: 6 };
+function glideTo(to, dur = 420) {
+  if (!motionOK()) { setValue(to); return; }
+  const from = value, start = performance.now();
+  const step = (now) => {
+    const k = clamp((now - start) / dur, 0, 1);
+    const eased = 1 - Math.pow(1 - k, 3);
+    setValue(from + (to - from) * eased, { snap: k === 1 });
+    if (k < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+const release = () => {
+  const b = BANDS[band];
+  if (!locked && Math.abs(value - b.target) <= CAPTURE[band]) glideTo(b.target);
+};
+dial.addEventListener("pointerup", release);
+dial.addEventListener("pointercancel", release);
+
+// Fine tuning for thumbs: one step per tap, repeating while held.
+function holdToRepeat(btn, dir) {
+  let timer = null;
+  const stop = () => { clearTimeout(timer); timer = null; };
+  const tick = (delay) => { setValue(value + dir * BANDS[band].step); timer = setTimeout(() => tick(70), delay); };
+  btn.addEventListener("pointerdown", (e) => { e.preventDefault(); stop(); tick(380); });
+  ["pointerup", "pointerleave", "pointercancel"].forEach((ev) => btn.addEventListener(ev, stop));
+  btn.addEventListener("click", (e) => { if (e.detail === 0) setValue(value + dir * BANDS[band].step); }); // keyboard
+}
+holdToRepeat($("#tune-down"), -1);
+holdToRepeat($("#tune-up"), 1);
+
 dial.addEventListener("keydown", (e) => {
   const b = BANDS[band];
   const moves = {
@@ -424,7 +497,7 @@ $$(".band [role=radio]").forEach((r) => {
 });
 
 // For anyone who'd rather not drag a needle.
-$("#auto-tune").addEventListener("click", () => {
+autoBtn.addEventListener("click", () => {
   if (band !== "fm") setBand("fm");
   const from = value, to = target, start = performance.now(), dur = 1800;
   if (!motionOK()) { setValue(to); return; }
@@ -465,6 +538,12 @@ new IntersectionObserver((en) => {
 
 buildScale();
 buildBroadcast();
+
+let nudgeTimer = null;
+new IntersectionObserver((en) => {
+  clearTimeout(nudgeTimer);
+  if (en[0].isIntersecting && !locked) nudgeTimer = setTimeout(() => { if (!locked) autoBtn.classList.add("is-nudging"); }, 14000);
+}, { threshold: 0.5 }).observe($(".radio"));
 
 /* ---------- Where were you going? ---------- */
 const routesList = $("#routes");

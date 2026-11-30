@@ -196,6 +196,10 @@ async function scrollThrough(page) {
   check(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "phone: no horizontal scroll");
   check(await page.locator(".bar a[href='/']").first().isVisible(), "phone: Home visible");
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/phone-1-hero.png` });
+  check(await page.locator(".hero a[href='#tuner']").isVisible(), "phone: 'Skip to the dial' is on the first screen");
+  await page.evaluate(() => scrollTo({ top: document.querySelector("#film").offsetTop + innerHeight, behavior: "instant" }));
+  await sleep(700);
+  check(await page.locator("#signal.is-on").count() === 1 && await page.locator("#jump-dial").isVisible(), "phone: during the story, the signal strip and the jump-to-dial button show");
   await page.locator(".beat").nth(4).scrollIntoViewIfNeeded();
   await sleep(1500);
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/phone-2-film.png` });
@@ -209,6 +213,18 @@ async function scrollThrough(page) {
   const box = await page.locator("#dial").boundingBox();
   await page.touchscreen.tap(box.x + box.width * 0.2, box.y + box.height / 2);
   check(await page.locator("#dial.is-locked").count() === 0, "phone: tapping the scale retunes");
+  check(await page.locator("#lock-home").isHidden(), "phone: 'take me home' button hides again when the lock is lost");
+  // A finger lands near, not exactly on: the signal pulls the needle in.
+  const target = parseFloat(await page.locator(".hero [data-freq]").innerText());
+  const bx = (f) => box.x + 16 + ((f - 88) / 20) * (box.width - 32);
+  await page.touchscreen.tap(bx(target + 0.25), box.y + box.height / 2);
+  await sleep(900);
+  check(await page.locator("#dial.is-locked").count() === 1, "phone: releasing near the frequency glides the needle into lock");
+  check(await page.locator("#lock-home").isVisible(), "phone: lock reveals a big 'take me home' button");
+  await page.locator("#tune-up").tap();
+  check((await page.locator("#dial").getAttribute("aria-valuenow")) === (target + 0.1).toFixed(1), "phone: fine-tune button steps the dial by 0.1");
+  await page.locator("#tune-down").tap();
+  check(await page.locator("#dial.is-locked").count() === 1, "phone: fine-tune back down relocks");
   await page.locator("#way-home").scrollIntoViewIfNeeded();
   await sleep(1800);
   if (SHOTS) await page.screenshot({ path: `${SHOTS}/phone-4-way-home.png` });

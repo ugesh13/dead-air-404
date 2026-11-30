@@ -82,17 +82,48 @@ code, .path { font-family: var(--type); font-size: 0.95em; color: var(--bone); b
   .btn { padding: 0.5rem 0.6rem; font-size: 0.85rem; }
 }
 
+/* ---- Signal strip: progress as a frequency ---- */
+.signal {
+  position: fixed; top: var(--bar-h); left: 0; right: 0; z-index: 49; height: 1.6rem;
+  display: flex; align-items: center; gap: 0.6rem; padding: 0 max(1rem, env(safe-area-inset-left));
+  background: rgba(18,9,12,0.82); border-bottom: 1px solid rgba(157,255,122,0.25);
+  opacity: 0; transform: translateY(-100%); transition: opacity 0.4s ease, transform 0.4s ease; pointer-events: none;
+}
+.signal.is-on { opacity: 1; transform: none; }
+.signal__track { position: relative; flex: 1; height: 0.7rem; background: repeating-linear-gradient(90deg, rgba(157,255,122,0.5) 0 1px, transparent 1px 5%); }
+.signal__needle { position: absolute; top: -0.2rem; bottom: -0.2rem; width: 2px; margin-left: -1px; left: 0; background: var(--ink); box-shadow: 0 0 8px var(--ink); }
+.signal__num { font: 0.8rem/1 var(--type); color: var(--phosphor); letter-spacing: 0.08em; white-space: nowrap; min-width: 9ch; text-align: right; }
+.jump {
+  position: fixed; right: max(1rem, env(safe-area-inset-right)); bottom: max(1rem, env(safe-area-inset-bottom)); z-index: 40;
+  font: 600 0.9rem/1 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--night); background: var(--phosphor);
+  padding: 0.8rem 1.1rem; border-radius: 999px; text-decoration: none; box-shadow: 0 6px 24px rgba(0,0,0,0.55);
+  opacity: 0; visibility: hidden; transform: translateY(0.6rem); transition: opacity 0.3s ease, transform 0.3s ease, visibility 0s linear 0.3s;
+}
+.jump.is-on { opacity: 1; visibility: visible; transform: none; transition: opacity 0.3s ease, transform 0.3s ease, visibility 0s; }
+.jump:hover { color: var(--night); background: #b9ff9e; }
+.motion { scroll-behavior: smooth; }
+
 /* ---- Hero ---- */
 .station { font-family: var(--station); font-weight: 400; letter-spacing: 0.04em; line-height: 0.95; color: var(--bone); margin: 0 0 1rem; }
 .hero { position: relative; min-height: 100svh; display: grid; align-items: end; padding: calc(var(--bar-h) + 2rem) 1rem 3rem; overflow: hidden; }
 .hero__bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: brightness(0.85) contrast(1.05); }
-.hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(18,9,12,0.15) 0%, rgba(18,9,12,0.72) 30%, rgba(18,9,12,0.93) 58%, rgba(18,9,12,0.98) 100%); }
+.hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(18,9,12,0.05) 0%, rgba(18,9,12,0.35) 22%, rgba(18,9,12,0.88) 48%, rgba(18,9,12,0.97) 70%, rgba(18,9,12,0.99) 100%); }
 .hero__inner { position: relative; z-index: 1; max-width: 46rem; margin: 0 auto; width: 100%; }
 .hero h1 { font-size: clamp(3rem, 11vw, 7.5rem); text-shadow: 0 2px 30px rgba(0,0,0,0.6); }
+/* The frequency is the hook: it glows like the dial and flickers in once, like a set warming up. */
+.hero h1 .nowrap { color: var(--phosphor); text-shadow: 0 0 18px rgba(157,255,122,0.45), 0 2px 30px rgba(0,0,0,0.6); animation: warmup 1.6s steps(1) 0.3s both; }
+@keyframes warmup { 0% { opacity: 0.15; } 12% { opacity: 0.8; } 18% { opacity: 0.2; } 30% { opacity: 1; } 36% { opacity: 0.45; } 44%, 100% { opacity: 1; } }
+.hero__actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.6rem; }
+.btn--big { gap: 0.4rem; font-size: 1rem; padding: 0.8rem 1.15rem; min-height: 3rem; }
 .rec { text-shadow: 0 1px 8px rgba(18,9,12,0.9); font: 0.95rem/1.2 var(--type); color: var(--ink); display: flex; align-items: center; gap: 0.5rem; margin: 0 0 1rem; text-transform: uppercase; letter-spacing: 0.08em; }
 .rec__dot { animation: blink 2.4s steps(1) infinite; }
 @keyframes blink { 0%, 60% { opacity: 1; } 61%, 100% { opacity: 0.25; } }
 .plain { font-size: 1.15rem; max-width: 38rem; }
+@media (max-width: 560px) {
+  .hero { padding-bottom: 2rem; }
+  .plain { font-size: 1.05rem; line-height: 1.55; }
+  .hero__actions .btn--big { flex: 1 1 auto; justify-content: center; }
+}
 .scroll-cue { font: 0.9rem var(--type); color: var(--bone-dim); text-transform: uppercase; letter-spacing: 0.15em; margin-top: 2rem; }
 .scroll-cue span { display: inline-block; animation: drift 2.6s ease-in-out infinite; }
 /* restrained, slow carrier drift on the dial glass */
@@ -127,7 +158,7 @@ code, .path { font-family: var(--type); font-size: 0.95em; color: var(--bone); b
 .motion .card { margin: 0 max(0px, 6vw); max-width: 26rem; filter: blur(5px); transform: translateY(14px); transition: filter 1.1s ease, transform 1.1s ease; }
 .motion .beat.is-visible .card { filter: none; transform: none; }
 @media (max-width: 640px) {
-  .motion .beat { justify-content: center !important; padding-bottom: 10vh; }
+  .motion .beat { justify-content: center !important; padding-bottom: 10vh; min-height: 85vh; }
   .motion .card { margin: 0; }
 }
 
@@ -135,16 +166,17 @@ code, .path { font-family: var(--type); font-size: 0.95em; color: var(--bone); b
 .tuner { position: relative; min-height: 100svh; padding: 5rem 1rem; display: grid; align-items: center; background: url("/assets/img/beat-5.webp") center / cover no-repeat; overflow: hidden; }
 .tuner::before { content: ""; position: absolute; inset: 0; background: rgba(18,9,12,0.82); }
 .tuner__static { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0.35; mix-blend-mode: screen; image-rendering: auto; pointer-events: none; }
-.tuner__inner { position: relative; z-index: 1; max-width: 46rem; margin: 0 auto; width: 100%; }
+.tuner__inner { position: relative; z-index: 1; max-width: 46rem; margin: 0 auto; width: 100%; padding: 1.5rem 1.25rem; background: rgba(18,9,12,0.86); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 20px 60px rgba(0,0,0,0.6); }
+@media (max-width: 560px) { .tuner { padding: 4.5rem 0.6rem; } .tuner__inner { padding: 1.25rem 0.9rem; } }
 .tuner h2 { font-size: clamp(2.6rem, 8vw, 4.5rem); }
 .hint { color: var(--bone); max-width: 38rem; }
 
 .band { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; padding: 3px; margin: 0.5rem 0 1rem; }
-.band button { font: 0.85rem var(--type); letter-spacing: 0.1em; color: var(--bone-dim); background: none; border: 0; padding: 0.45rem 0.9rem; border-radius: 999px; cursor: pointer; min-height: 2.2rem; }
+.band button { font: 0.85rem var(--type); letter-spacing: 0.1em; color: var(--bone); background: none; border: 0; padding: 0.45rem 0.9rem; border-radius: 999px; cursor: pointer; min-height: 2.2rem; }
 .band button[aria-checked="true"] { background: var(--bone); color: var(--night); }
 
 .dial {
-  position: relative; height: 5.5rem; border-radius: 8px; cursor: pointer; touch-action: none; user-select: none;
+  position: relative; height: 6rem; border-radius: 8px; cursor: pointer; touch-action: none; user-select: none;
   background: linear-gradient(180deg, #1d1013, #12090c 60%, #0b0507);
   border: 1px solid var(--phosphor-dim);
   box-shadow: inset 0 0 34px rgba(157,255,122,0.12), 0 10px 30px rgba(0,0,0,0.5);
@@ -176,6 +208,17 @@ code, .path { font-family: var(--type); font-size: 0.95em; color: var(--bone); b
 .broadcast a.final { color: var(--ink); font-weight: 700; text-decoration-thickness: 3px; padding: 0 0.15em; }
 .broadcast.is-secret { border-color: var(--ink-deep); }
 .tuner__actions { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+.nudge-btn { width: 2.75rem; height: 2.75rem; flex: none; border-radius: 50%; border: 1px solid var(--phosphor-dim); background: rgba(157,255,122,0.06); color: var(--phosphor); font: 1.6rem/1 var(--type); cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+.nudge-btn:hover { background: rgba(157,255,122,0.16); }
+.nudge-btn:active { transform: scale(0.94); }
+/* The lock lands: one phosphor sweep across the glass, and the broadcast box catches the light. */
+.dial::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; background: linear-gradient(90deg, transparent, rgba(157,255,122,0.35), transparent); background-size: 40% 100%; background-repeat: no-repeat; }
+.just-locked .dial::after { animation: sweep 0.9s ease-out; }
+@keyframes sweep { 0% { opacity: 1; background-position: -40% 0; } 100% { opacity: 0; background-position: 140% 0; } }
+.just-locked .broadcast { animation: catch 1.4s ease-out; }
+@keyframes catch { 0% { box-shadow: 0 0 0 rgba(157,255,122,0); } 25% { box-shadow: 0 0 34px rgba(157,255,122,0.35); border-color: var(--phosphor); } 100% { box-shadow: 0 0 0 rgba(157,255,122,0); } }
+#auto-tune.is-nudging { border-color: var(--phosphor); color: #fff; animation: beckon 2.2s ease-in-out infinite; }
+@keyframes beckon { 50% { box-shadow: 0 0 0 6px rgba(157,255,122,0.18); } }
 .transcript { margin-top: 1.5rem; color: var(--bone); }
 .transcript summary { cursor: pointer; font-family: var(--type); color: var(--bone-dim); min-height: 2.4rem; display: flex; align-items: center; }
 .transcript summary::-webkit-details-marker { display: none; }

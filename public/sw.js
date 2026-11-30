@@ -1,7 +1,7 @@
 // Harrow Point Relay service worker: keeps the station reachable offline.
 // Pages are network-first (so the live 404 status is always what you see
 // online); the shell and stills are cached for when the signal drops.
-const VERSION = "hpr-v2";
+const VERSION = "hpr-v3";
 const LOST = "/__lost-signal"; // any unknown path; cached as the offline 404 page
 const SHELL = [
   "/", "/about", "/log", "/favicon.svg",
