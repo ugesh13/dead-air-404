@@ -3,8 +3,12 @@
 A 404 page that is also the last broadcast of a silent coastal radio station.
 Made for the [haX.baby 404 hackathon](https://hax.baby/hack404/) (world: **Haunted, "The Last Transmission"**).
 
+> A haunted-radio 404 page: every broken URL becomes its own frequency and last broadcast.
+> Real HTTP 404, in English, हिन्दी and ಕನ್ನಡ.
+
 - **Live:** https://dead-air-404-rho.vercel.app
-- **A broken URL to try:** https://dead-air-404-rho.vercel.app/deep/lost/page
+- **A broken URL to try:** https://dead-air-404-rho.vercel.app/this-does-not-exist
+  (or a nested one: https://dead-air-404-rho.vercel.app/deep/lost/page)
 - **Hosting:** Vercel (static files + one Edge function). The same code also runs on Cloudflare
   Workers (`wrangler.jsonc`), but the live entry is on Vercel.
 
@@ -123,7 +127,7 @@ Run these yourself. On Windows use `curl.exe` instead of `curl`. `-I` asks for h
 does **not** follow redirects, so a 3xx would show up here.
 
 ```bash
-curl -I https://dead-air-404-rho.vercel.app/this-route-does-not-exist
+curl -I https://dead-air-404-rho.vercel.app/this-does-not-exist
 curl -I https://dead-air-404-rho.vercel.app/deep/lost/page
 curl -I https://dead-air-404-rho.vercel.app/a/b/c
 curl -I https://dead-air-404-rho.vercel.app/lost-with-a-slash/
