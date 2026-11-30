@@ -16,7 +16,7 @@ export const FRAGMENTS = [
 
 // The operator's own channel, 404 kHz on the old AM band.
 export const SECRET =
-  "This is Edda Marr, night operator, Harrow Point. Last entry. I want it on the record that I am not lost. Around three the fog came into the studio and the walls went soft, and I understood that the station does not need me to read anymore. It reads itself. Every wrong turn anyone takes arrives here as a frequency, and the dial finds it, and the dial answers. This channel is the only one I kept for myself. Thank you for listening all the way down. Leave the lamp on when you go. Someone else is coming. Now go home.";
+  "This is Edda Marr, night operator, Harrow Point. Last entry. I want it on the record that I am not lost. Around three the fog came into the studio. The walls went soft. I understood then that the station does not need me to read anymore. It reads itself. Every wrong turn anyone takes arrives here as a frequency, and the dial finds it, and the dial answers. This channel is the only one I kept for myself. Thank you for listening all the way down. Leave the lamp on when you go. Someone else is coming. Now go home.";
 
 // Lines the operator adds as you keep coming back.
 export function visitPreamble(visits) {
