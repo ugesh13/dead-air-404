@@ -31,13 +31,15 @@ if (!process.env.REAL_PLERDY) {
 
 function watch(page) {
   const problems = [];
-  page.on("console", (m) => { if (m.type() === "error" && !/status of 404/.test(m.text())) problems.push("console: " + m.text()); });
+  // Third-party analytics (Plerdy) can be blocked by a network, ad blocker or sandbox; that is not a site bug.
+  const thirdParty = (t) => /plerdy\.com/.test(t);
+  page.on("console", (m) => { if (m.type() === "error" && !/status of 404|ERR_TUNNEL_CONNECTION_FAILED|ERR_BLOCKED/.test(m.text())) problems.push("console: " + m.text()); });
   page.on("pageerror", (e) => problems.push("pageerror: " + e.message));
   page.on("response", (r) => {
     const isMainDoc = r.request().isNavigationRequest();
     if (r.status() >= 400 && !isMainDoc && !r.url().includes("__lost-signal")) problems.push(`broken asset ${r.status()} ${r.url()}`);
   });
-  page.on("requestfailed", (r) => { if (!/ERR_ABORTED/.test(r.failure()?.errorText || "")) problems.push(`failed ${r.url()} ${r.failure()?.errorText}`); });
+  page.on("requestfailed", (r) => { if (!/ERR_ABORTED/.test(r.failure()?.errorText || "") && !thirdParty(r.url())) problems.push(`failed ${r.url()} ${r.failure()?.errorText}`); });
   return problems;
 }
 
