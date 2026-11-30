@@ -114,7 +114,7 @@ async function scrollThrough(page) {
 
   await scrollThrough(page);
   await axe(page, "404 page (desktop)");
-  for (const p of ["/", "/about", "/log"]) {
+  for (const p of ["/", "/about", "/log", "/privacy"]) {
     const r = await page.goto(BASE + p);
     check(r.status() === 200, `desktop: ${p} answers 200`);
     await axe(page, p);

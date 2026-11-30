@@ -17,7 +17,7 @@ const missing = [
   "/..%2F..%2Fetc%2Fpasswd",
   "/" + "a".repeat(400),
 ];
-const real = ["/", "/about", "/log", "/assets/css/station.css", "/sw.js"];
+const real = ["/", "/about", "/log", "/privacy", "/assets/css/station.css", "/sw.js"];
 
 let failed = 0;
 const check = (ok, msg) => { console.log(`${ok ? "PASS" : "FAIL"}  ${msg}`); if (!ok) failed++; };

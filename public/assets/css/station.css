@@ -260,6 +260,8 @@ code, .path { font-family: var(--type); font-size: inherit; color: var(--bone); 
 
 .foot { padding: 2rem 1rem 3rem; text-align: center; color: var(--bone-dim); font-size: var(--fs-sm); border-top: 1px solid var(--line); background: var(--night-2); }
 .foot p { max-width: 40rem; margin: 0 auto; }
+.foot .foot__privacy { margin-top: 0.6rem; }
+@media (max-width: 560px) { .hero__actions .btn--big:first-child { flex-basis: 100%; } }
 .foot a { color: var(--bone); }
 
 /* ---- Languages ---- */
