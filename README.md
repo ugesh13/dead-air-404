@@ -221,6 +221,8 @@ If you skip this, everything else works and the guestbook stays hidden.
 - No other AI tools were used. The Hindi and Kannada translations were written with Claude and
   should be read as machine-assisted.
 
+**Third-party analytics.** The live site loads Plerdy (a third-party UX analytics script from a.plerdy.com) on every page, including the 404 page, to see where visitors click and scroll. It is the only script not served from our own origin, and the CSP allows it by name.
+
 ## License
 
 Code: MIT (see `LICENSE`). The film and stills are part of this entry and are not licensed for reuse.

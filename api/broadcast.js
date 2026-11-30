@@ -12,7 +12,7 @@ const SECURITY_HEADERS = {
   "Referrer-Policy": "strict-origin-when-cross-origin",
   "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
   "Content-Security-Policy":
-    "default-src 'self'; img-src 'self' data:; media-src 'self' blob:; style-src 'self'; script-src 'self'; font-src 'self'; connect-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
+    "default-src 'self'; img-src 'self' data: https://*.plerdy.com; media-src 'self' blob:; style-src 'self' https://*.plerdy.com; script-src 'self' 'sha256-d0i03KSSvA5K6NO8kSNw8P+zf6vVWHDEccfo6TPd4t8=' https://*.plerdy.com; font-src 'self'; connect-src 'self' https://*.plerdy.com wss://*.plerdy.com; worker-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
 };
 
 const escapeHtml = (s) =>
