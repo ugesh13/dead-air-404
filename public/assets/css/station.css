@@ -319,7 +319,7 @@ dl.credits dd { margin: 0.2rem 0 0; color: var(--bone); }
   transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
 }
 .btn:hover, .band button:hover, .lang-switch button:hover { background: rgba(48, 30, 36, 0.78); border-color: rgba(241, 230, 214, 0.5); }
-.btn:active { transform: translateY(1px); }
+.btn:active { transform: scale(0.97); }
 .btn--quiet { background: transparent; box-shadow: none; border-color: transparent; }
 /* A chosen toggle is lit glass, so only the real primary action is milk glass. */
 .band button[aria-checked="true"], .lang-switch button[aria-pressed="true"] {
@@ -331,7 +331,7 @@ dl.credits dd { margin: 0.2rem 0 0; color: var(--bone); }
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), var(--glass-shadow);
 }
 .btn--solid:hover { background: #fff; color: var(--night); }
-.bar .btn { min-height: 2.4rem; box-shadow: none; }
+.bar .btn { min-height: 2.75rem; box-shadow: none; }
 .hero__actions .btn, .jump {
   -webkit-backdrop-filter: blur(12px) saturate(140%); backdrop-filter: blur(12px) saturate(140%);
   box-shadow: var(--glass-hi), var(--glass-shadow);
@@ -349,21 +349,112 @@ dl.credits dd { margin: 0.2rem 0 0; color: var(--bone); }
 .lang-switch { gap: 0.5rem; margin: 0; }
 .lang-switch button { min-width: 5.5rem; }
 .hero__actions { display: grid; grid-template-columns: repeat(3, max-content); gap: 0.75rem; margin-top: 0.9rem; align-items: stretch; }
-.hero__actions .btn { min-height: 3.25rem; padding: 0.85rem 1.3rem; font-size: var(--fs-md); }
-.hero__actions .btn--solid { padding-inline: 1.6rem; }
+.hero__actions .btn { min-height: 3.25rem; font-size: var(--fs-md); }
 @media (max-width: 640px) {
   .hero__actions { grid-template-columns: 1fr 1fr; }
   .hero__actions .btn--solid { grid-column: 1 / -1; }
-  .hero__actions .btn:not(.btn--solid) { padding-inline: 0.6rem; font-size: var(--fs-sm); }
+  .hero__actions .btn:not(.btn--solid) { font-size: var(--fs-sm); }
   .lang-switch { display: grid; grid-template-columns: repeat(3, 1fr); width: 100%; }
   .lang-switch button { min-width: 0; }
 }
+@media (max-width: 420px) {
+  .hero__actions { grid-template-columns: 1fr; }
+}
 
 /* The floating jump chip sits centred over the film, in thumb reach. */
-@media (max-width: 400px) { .hero__actions .btn:not(.btn--solid) [aria-hidden="true"] { display: none; } }
 
 .jump { right: auto; left: 50%; transform: translate(-50%, 0.6rem); min-height: 3rem; padding: 0.8rem 1.4rem; }
 .jump.is-on { transform: translate(-50%, 0); }
+
+/* ---- Flow buttons: one shared system for every button ----
+   Glass pill at rest. On hover (mouse), focus-visible (keyboard) or press (touch):
+   a fill circle grows from the centre, the corners tighten from pill to 12px, and
+   (on the large buttons) one arrow sweeps out to the right as another sweeps in from
+   the left while the label slides across. Curves are the component's own:
+   circle cubic-bezier(.19,1,.22,1), arrows cubic-bezier(.34,1.56,.64,1).
+   Hover fill is milk (#f1e6d6) with night text (about 15:1), or night with milk text on
+   the primary button, so contrast stays above 7:1 in both states.
+   The arrow is decorative (a CSS mask), never in the accessibility tree.
+   Reduced motion: the global rule makes every change instant. */
+:root {
+  --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 12h15M13 5.5l6.5 6.5-6.5 6.5'/%3E%3C/svg%3E");
+  --fill: var(--bone);
+  --fill-ink: var(--night);
+  --pad: 0.8rem;
+  --shift: 0.4rem;
+}
+.btn, .band button, .lang-switch button, .nudge-btn {
+  position: relative; isolation: isolate; overflow: hidden;
+  border-radius: 100px;
+  transition: border-radius 0.6s cubic-bezier(0.19, 1, 0.22, 1), color 0.35s ease, border-color 0.35s ease, background-color 0.35s ease, transform 0.25s ease, padding 0.8s cubic-bezier(0.19, 1, 0.22, 1);
+}
+.btn::before, .band button::before, .lang-switch button::before, .nudge-btn::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; border-radius: 50%;
+  background: var(--fill); transform: scale(0.04); opacity: 0;
+  transition: transform 0.8s cubic-bezier(0.19, 1, 0.22, 1), opacity 0.4s ease;
+}
+/* arrows (large buttons only) */
+.btn--big::after, .jump::after, #lock-home::after, #auto-tune::after, .actions .btn::after, .guestbook__form .btn::after {
+  content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: currentColor;
+  -webkit-mask: var(--arrow) no-repeat right 0.9rem center / 1rem 1rem, var(--arrow) no-repeat left -1.6rem center / 1rem 1rem;
+  mask: var(--arrow) no-repeat right 0.9rem center / 1rem 1rem, var(--arrow) no-repeat left -1.6rem center / 1rem 1rem;
+  transition: -webkit-mask-position 0.8s cubic-bezier(0.34, 1.56, 0.64, 1), mask-position 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.btn--big, .jump, #lock-home, #auto-tune, .actions .btn, .guestbook__form .btn {
+  --pad: 1.9rem; --shift: 0.55rem;
+  padding-inline: calc(var(--pad) - var(--shift)) calc(var(--pad) + var(--shift));
+}
+.btn [aria-hidden="true"] { display: none; }
+
+/* active state: hover (real mouse only), keyboard focus, or finger down */
+@media (hover: hover) {
+  .btn:hover, .band button:hover, .lang-switch button:hover, .nudge-btn:hover { --on: 1; }
+}
+.btn:focus-visible, .band button:focus-visible, .lang-switch button:focus-visible, .nudge-btn:focus-visible,
+.btn:active, .band button:active, .lang-switch button:active, .nudge-btn:active { --on: 1; }
+
+@media (hover: hover) {
+  .btn:hover, .band button:hover, .lang-switch button:hover, .nudge-btn:hover { border-radius: 12px; color: var(--fill-ink); border-color: transparent; }
+  .btn:hover::before, .band button:hover::before, .lang-switch button:hover::before, .nudge-btn:hover::before { transform: scale(1.5); opacity: 1; }
+}
+.btn:focus-visible, .band button:focus-visible, .lang-switch button:focus-visible, .nudge-btn:focus-visible,
+.btn:active, .band button:active, .lang-switch button:active, .nudge-btn:active { border-radius: 12px; color: var(--fill-ink); border-color: transparent; }
+.btn:focus-visible::before, .band button:focus-visible::before, .lang-switch button:focus-visible::before, .nudge-btn:focus-visible::before,
+.btn:active::before, .band button:active::before, .lang-switch button:active::before, .nudge-btn:active::before { transform: scale(1.5); opacity: 1; }
+.btn:focus-visible, .band button:focus-visible, .lang-switch button:focus-visible, .nudge-btn:focus-visible { outline-offset: 3px; }
+
+/* arrows sweep + label slides on the large buttons */
+@media (hover: hover) {
+  .btn--big:hover::after, .jump:hover::after, #lock-home:hover::after, #auto-tune:hover::after, .actions .btn:hover::after, .guestbook__form .btn:hover::after {
+    -webkit-mask-position: right -1.8rem center, left 0.9rem center; mask-position: right -1.8rem center, left 0.9rem center;
+  }
+  .btn--big:hover, .jump:hover, #lock-home:hover, #auto-tune:hover, .actions .btn:hover, .guestbook__form .btn:hover {
+    padding-inline: calc(var(--pad) + var(--shift)) calc(var(--pad) - var(--shift));
+  }
+}
+.btn--big:focus-visible::after, .jump:focus-visible::after, #lock-home:focus-visible::after, #auto-tune:focus-visible::after, .actions .btn:focus-visible::after, .guestbook__form .btn:focus-visible::after,
+.btn--big:active::after, .jump:active::after, #lock-home:active::after, #auto-tune:active::after, .actions .btn:active::after, .guestbook__form .btn:active::after {
+  -webkit-mask-position: right -1.8rem center, left 0.9rem center; mask-position: right -1.8rem center, left 0.9rem center;
+}
+.btn--big:focus-visible, .jump:focus-visible, #lock-home:focus-visible, #auto-tune:focus-visible, .actions .btn:focus-visible, .guestbook__form .btn:focus-visible,
+.btn--big:active, .jump:active, #lock-home:active, #auto-tune:active, .actions .btn:active, .guestbook__form .btn:active {
+  padding-inline: calc(var(--pad) + var(--shift)) calc(var(--pad) - var(--shift));
+}
+
+/* primary buttons fill dark instead of milk, so the hover is a true inversion */
+.btn--solid { --fill: var(--night); --fill-ink: var(--bone); }
+.btn--solid:hover { background: var(--milk); }
+@media (hover: hover) { .btn--solid:hover { border-color: var(--bone); } }
+.btn--solid:focus-visible, .btn--solid:active { border-color: var(--bone); }
+/* round dial buttons fill phosphor */
+.nudge-btn { --fill: var(--phosphor); --fill-ink: var(--night); }
+.btn--quiet:hover { background: transparent; }
+/* a chosen toggle keeps its lit look but still fills on hover */
+.band button[aria-checked="true"]:hover, .lang-switch button[aria-pressed="true"]:hover { background: rgba(241, 230, 214, 0.2); }
+
+.jump { transition: border-radius 0.6s cubic-bezier(0.19, 1, 0.22, 1), color 0.35s ease, border-color 0.35s ease, padding 0.8s cubic-bezier(0.19, 1, 0.22, 1), opacity 0.3s ease, transform 0.3s ease, visibility 0s linear 0.3s; }
+.jump.is-on { transition: border-radius 0.6s cubic-bezier(0.19, 1, 0.22, 1), color 0.35s ease, border-color 0.35s ease, padding 0.8s cubic-bezier(0.19, 1, 0.22, 1), opacity 0.3s ease, transform 0.3s ease, visibility 0s; }
+.jump:active { transform: translate(-50%, 0) scale(0.97); }
 
 /* ---- Ink reveal on the first screen only ----
    Each block of the hero bleeds in like wet ink: a soft-edged mask sweeps across it
