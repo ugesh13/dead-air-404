@@ -267,8 +267,8 @@ If you skip this, everything else works and the guestbook stays hidden.
 
 ## AI disclosure
 
-- **Claude Code (Anthropic)** wrote the code, the copy, the tests and this README, directed by the
-  team during the hackathon window.
+- **Claude Code (Anthropic)** wrote the code, the copy, the tests and this README, directed by me
+  (Ugesh Kumar, solo entry) during the hackathon window.
 - **Kling AI** generated the background film.
 - No other AI tools were used. The Hindi and Kannada translations were written with Claude and
   should be read as machine-assisted.
